@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { pipeline, ID_RE } from './_redis';
-import { UNIT_IDS } from './_units';
+import { pipeline, ID_RE } from './_redis.js';
+import { UNIT_IDS } from './_units.js';
 
 const MIN_WORDS = 40;
 

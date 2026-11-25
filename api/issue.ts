@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { signCert } from './_sign';
-import { pipeline, hashToObject, ID_RE, certIdFor } from './_redis';
-import { UNIT_IDS } from './_units';
+import { signCert } from './_sign.js';
+import { pipeline, hashToObject, ID_RE, certIdFor } from './_redis.js';
+import { UNIT_IDS } from './_units.js';
 
 // Issues a certificate only if the server holds an explanation for every unit.
 export default async function handler(req: VercelRequest, res: VercelResponse) {

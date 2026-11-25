@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { pipeline, hashToObject } from './_redis';
-import { UNIT_IDS } from './_units';
+import { pipeline, hashToObject } from './_redis.js';
+import { UNIT_IDS } from './_units.js';
 
 const sha = (s: string) => createHash('sha256').update(s).digest();
 

@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyCert } from './_sign';
+import { verifyCert } from './_sign.js';
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
   const t = typeof req.query.t === 'string' ? req.query.t : '';
