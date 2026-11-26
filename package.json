@@ -13,6 +13,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "ioredis": "^6.1.0",
     "lucide-react": "^1.80.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
