@@ -54,7 +54,7 @@ export const Login: React.FC<LoginProps> = ({ onStart }) => {
         </button>
 
         <ul className="mt-6 space-y-1.5 text-sm text-slate-600 list-disc pl-5">
-          <li>{parts} short parts. Stay on each page for {REQUIRED_STUDY_SECONDS / 60} minutes.</li>
+          <li>{parts} short parts. Stay on each page for {REQUIRED_STUDY_SECONDS < 60 ? `${REQUIRED_STUDY_SECONDS} seconds` : `${REQUIRED_STUDY_SECONDS / 60} minutes`}.</li>
           <li>A quiz after each section. You need {PASS_PERCENT}% to continue.</li>
           <li>A short written explanation after each section.</li>
           <li>Your progress is saved in this browser. Close it and return any time to continue where you stopped.</li>

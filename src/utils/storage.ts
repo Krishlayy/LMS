@@ -4,7 +4,7 @@ import { MODULES_DATA } from '../data/modulesData';
 const PROFILE_KEY = 'mtm_profile';
 
 /** Fixed rules for every doctor. */
-export const REQUIRED_STUDY_SECONDS = 5 * 60;
+export const REQUIRED_STUDY_SECONDS = 30;
 export const PASS_PERCENT = 80;
 export const MIN_REFLECTION_WORDS = 40;
 
