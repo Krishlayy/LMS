@@ -1,4 +1,4 @@
-﻿{
+{
   "rewrites": [
     { "source": "/verify/(.*)", "destination": "/index.html" },
     { "source": "/verify", "destination": "/index.html" },
