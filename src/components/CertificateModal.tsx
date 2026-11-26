@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Award, CheckCircle2, Printer, X } from 'lucide-react';
 import { Progress } from '../types';
+import { api } from '../utils/api';
 import { MODULES_DATA } from '../data/modulesData';
 
 interface CertificateModalProps {
@@ -13,7 +14,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   progress,
   onClose
 }) => {
-  const certId = `MTM-${progress.doctorId.replace(/-/g, '').slice(0, 10).toUpperCase()}`;
+  const certId = progress.doctorId;
   const [token, setToken] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [qrFailed, setQrFailed] = useState(false);
@@ -31,12 +32,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     } catch { /* ignore */ }
     if (cached) { setToken(cached); return; }
 
-    fetch('/api/issue', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ doctorId: progress.doctorId })
-    })
-      .then(r => (r.ok ? r.json() : Promise.reject()))
+    api<{ token: string }>('/api/issue', { body: {} })
       .then(d => {
         try { localStorage.setItem(key, JSON.stringify({ name: progress.doctorName, token: d.token })); } catch { /* ignore */ }
         setToken(d.token);

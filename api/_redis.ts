@@ -1,4 +1,4 @@
-import Redis from 'ioredis';
+﻿import Redis from 'ioredis';
 
 // Supports standard REDIS_URL (Redis Cloud / Marketplace Redis) OR Upstash REST API.
 const REDIS_URL = process.env.REDIS_URL;
@@ -61,5 +61,6 @@ export function hashToObject(flat: unknown): Record<string, string> {
   return obj;
 }
 
-export const ID_RE = /^[0-9a-f-]{36}$/i;
-export const certIdFor = (doctorId: string) => `MTM-${doctorId.replace(/-/g, '').slice(0, 10).toUpperCase()}`;
+export const ID_RE = /^MTM-[A-Z2-9]{8}$/;
+export const certIdFor = (doctorId: string) => doctorId;
+

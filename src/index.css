@@ -43,3 +43,8 @@
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset: 0; margin: 0 !important; border-radius: 0 !important; }
 }
+/* Anti-copy: no text selection outside form fields; nothing prints. */
+.guarded { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.guarded input, .guarded textarea { -webkit-user-select: text; user-select: text; }
+.guarded img { -webkit-user-drag: none; }
+@media print { body { display: none !important; } }

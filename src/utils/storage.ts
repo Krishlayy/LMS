@@ -1,63 +1,54 @@
 import { Progress } from '../types';
 import { MODULES_DATA } from '../data/modulesData';
-
-const PROFILE_KEY = 'mtm_profile';
+import { api, Session } from './api';
 
 /** Fixed rules for every doctor. */
-export const REQUIRED_STUDY_SECONDS = 30;
 export const PASS_PERCENT = 80;
 export const MIN_REFLECTION_WORDS = 40;
 
-export function newProgress(name: string): Progress {
+export function newProgress(id: string, name: string): Progress {
   return {
-    doctorId: crypto.randomUUID(),
+    doctorId: id,
     doctorName: name,
     completedPartIds: [],
-    partSeconds: {},
     quizResults: {},
     reflections: {},
     position: {
       moduleId: MODULES_DATA[0].id,
       partId: MODULES_DATA[0].parts[0].id,
       view: 'part'
-    },
-    tabSwitchCount: 0
+    }
   };
 }
 
-/** The one profile stored in this browser, or null when nobody has signed in. */
-export function loadProgress(): Progress | null {
+/** Reading progress is stored on the server; quiz results come from /api/test. */
+export async function loadProgress(s: Session): Promise<Progress> {
+  const base = newProgress(s.id, s.name);
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (!raw) return null;
-    const p = JSON.parse(raw) as Progress;
-    if (!p.doctorId || !p.doctorName || !p.position) return null;
-    const unit = MODULES_DATA.find(m => m.id === p.position.moduleId);
-    if (!unit || !unit.parts.some(x => x.id === p.position.partId)) {
-      p.position = newProgress(p.doctorName).position;
-    }
-    return p;
+    const { progress } = await api<{ progress: Partial<Progress> | null }>('/api/progress');
+    if (!progress) return base;
+    const merged: Progress = {
+      ...base,
+      completedPartIds: progress.completedPartIds ?? [],
+      reflections: progress.reflections ?? {}
+    };
+    const pos = progress.position;
+    const unit = MODULES_DATA.find(m => m.id === pos?.moduleId);
+    if (pos && unit && unit.parts.some(x => x.id === pos.partId)) merged.position = pos;
+    return merged;
   } catch {
-    return null;
+    return base;
   }
 }
 
-export function saveProgress(progress: Progress) {
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(progress));
-  } catch {
-    // Storage full or blocked: progress simply will not persist.
-  }
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+export function saveProgress(p: Progress) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const { completedPartIds, reflections, position } = p;
+    api('/api/progress', { method: 'PUT', body: { progress: { completedPartIds, reflections, position } } }).catch(() => {});
+  }, 600);
 }
-
-export function clearProgress() {
-  try {
-    localStorage.removeItem(PROFILE_KEY);
-  } catch {
-    // ignore
-  }
-}
-
 export function isUnitComplete(p: Progress, unitId: string): boolean {
   return !!p.reflections[unitId];
 }

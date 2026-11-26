@@ -5,3 +5,7 @@ dist
 
 .vercel
 .env*
+
+*.log
+__pycache__/
+*.pyc

@@ -1,16 +1,11 @@
 import React from 'react';
 import { ModulePart, ModuleData } from '../types';
-import { TimerBar } from './TimerBar';
 import { MarkdownRenderer } from './MarkdownRenderer';
-import { ChevronLeft, ChevronRight, CheckCircle2, Lock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 
 interface PartReaderProps {
   module: ModuleData;
   part: ModulePart;
-  remainingSeconds: number;
-  totalSeconds: number;
-  isTabFocused: boolean;
-  isCompleted: boolean;
   alreadyDone: boolean;
   isFirstPart: boolean;
   isLastPart: boolean;
@@ -22,10 +17,6 @@ interface PartReaderProps {
 export const PartReader: React.FC<PartReaderProps> = ({
   module,
   part,
-  remainingSeconds,
-  totalSeconds,
-  isTabFocused,
-  isCompleted,
   alreadyDone,
   isFirstPart,
   isLastPart,
@@ -33,8 +24,6 @@ export const PartReader: React.FC<PartReaderProps> = ({
   onNext,
   onPrevious
 }) => {
-  const minsLeft = Math.max(1, Math.ceil(remainingSeconds / 60));
-
   return (
     <div className="space-y-6 max-w-3xl mx-auto pb-16">
       <div>
@@ -52,8 +41,6 @@ export const PartReader: React.FC<PartReaderProps> = ({
         )}
       </div>
 
-      <TimerBar remainingSeconds={remainingSeconds} totalSeconds={totalSeconds} isTabFocused={isTabFocused} isCompleted={isCompleted} />
-
       <article className="bg-white rounded-xl border border-slate-200 p-6 md:p-10">
         <MarkdownRenderer content={part.contentMarkdown} />
       </article>
@@ -69,22 +56,10 @@ export const PartReader: React.FC<PartReaderProps> = ({
 
         <button
           onClick={onNext}
-          disabled={!isCompleted}
-          className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-            isCompleted ? 'bg-blue-700 hover:bg-blue-800 text-white' : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-          }`}
+          className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-blue-700 hover:bg-blue-800 text-white"
         >
-          {isCompleted ? (
-            <>
-              <span>{isLastPart ? nextLabel : 'Next part'}</span>
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              <Lock className="w-4 h-4" aria-hidden="true" />
-              <span>Keep reading &middot; about {minsLeft} min left</span>
-            </>
-          )}
+          <span>{isLastPart ? nextLabel : 'Next part'}</span>
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </div>

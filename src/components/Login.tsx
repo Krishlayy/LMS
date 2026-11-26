@@ -1,64 +1,66 @@
-import React, { useState } from 'react';
-import { Stethoscope } from 'lucide-react';
-import { MODULES_DATA } from '../data/modulesData';
-import { REQUIRED_STUDY_SECONDS, PASS_PERCENT } from '../utils/storage';
+﻿import React, { useState } from 'react';
+import { Stethoscope, Loader2 } from 'lucide-react';
+import { api, setSession, Session } from '../utils/api';
 
 interface LoginProps {
-  onStart: (name: string) => void;
+  onSignedIn: (s: Session) => void;
 }
 
-export const Login: React.FC<LoginProps> = ({ onStart }) => {
-  const [name, setName] = useState('');
-  const trimmed = name.trim().replace(/\s+/g, ' ');
-  const valid = trimmed.length >= 3;
-  const parts = MODULES_DATA.reduce((n, m) => n + m.parts.length, 0);
+export const Login: React.FC<LoginProps> = ({ onSignedIn }) => {
+  const [id, setId] = useState('');
+  const [pin, setPin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const valid = id.trim().length >= 8 && pin.trim().length >= 4;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const r = await api<Session>('/api/login', { body: { id, pin }, auth: false });
+      setSession(r);
+      onSignedIn(r);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not sign in');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const field = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base text-slate-900 uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400';
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <form
-        onSubmit={e => {
-          e.preventDefault();
-          if (valid) onStart(trimmed);
-        }}
-        className="w-full max-w-md bg-white rounded-xl border border-slate-200 p-8"
-      >
+      <form onSubmit={submit} className="w-full max-w-md bg-white rounded-xl border border-slate-200 p-8">
         <div className="w-11 h-11 rounded-lg bg-blue-700 flex items-center justify-center">
           <Stethoscope className="w-6 h-6 text-white" aria-hidden="true" />
         </div>
         <h1 className="mt-4 text-2xl font-bold text-slate-900">Microtopic Mastery</h1>
         <p className="text-slate-600">Question Author Training</p>
 
-        <label htmlFor="name" className="block mt-6 text-sm font-medium text-slate-800">
-          Your full name
-        </label>
-        <p className="text-sm text-slate-500">This name will appear on your certificate.</p>
-        <input
-          id="name"
-          autoFocus
-          autoComplete="name"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          maxLength={100}
-          placeholder="e.g. Dr. Priya Sharma"
-          className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400"
-        />
+        <label htmlFor="cid" className="block mt-6 text-sm font-medium text-slate-800">Candidate ID</label>
+        <input id="cid" autoFocus autoComplete="username" spellCheck={false} value={id} onChange={e => setId(e.target.value)} placeholder="MTM-XXXXXXXX" className={field} />
+
+        <label htmlFor="pin" className="block mt-4 text-sm font-medium text-slate-800">PIN</label>
+        <input id="pin" type="password" autoComplete="current-password" value={pin} onChange={e => setPin(e.target.value)} placeholder="Your PIN" className={field} />
 
         <button
           type="submit"
-          disabled={!valid}
-          className={`mt-5 w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
-            valid ? 'bg-blue-700 hover:bg-blue-800 text-white' : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+          disabled={!valid || busy}
+          className={`mt-5 w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
+            valid && !busy ? 'bg-blue-700 hover:bg-blue-800 text-white' : 'bg-slate-200 text-slate-500 cursor-not-allowed'
           }`}
         >
-          Start training
+          {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+          Sign in
         </button>
+        {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
 
-        <ul className="mt-6 space-y-1.5 text-sm text-slate-600 list-disc pl-5">
-          <li>{parts} short parts. Stay on each page for {REQUIRED_STUDY_SECONDS < 60 ? `${REQUIRED_STUDY_SECONDS} seconds` : `${REQUIRED_STUDY_SECONDS / 60} minutes`}.</li>
-          <li>A quiz after each section. You need {PASS_PERCENT}% to continue.</li>
-          <li>A short written explanation after each section.</li>
-          <li>Your progress is saved in this browser. Close it and return any time to continue where you stopped.</li>
-        </ul>
+        <p className="mt-6 text-sm text-slate-600">
+          Your ID and PIN were issued by your administrator. Progress is saved to your account, so you can continue on any device.
+        </p>
       </form>
     </div>
   );

@@ -33,3 +33,22 @@ export function verifyCert(token: string): CertPayload | null {
     return null;
   }
 }
+// Session tokens: { i: candidate id, e: expiry (ms epoch) }, HMAC-signed with the same secret.
+export function signSession(i: string, ttlMs: number): string {
+  const body = b64(Buffer.from(JSON.stringify({ i, e: Date.now() + ttlMs, t: Date.now() })));
+  return `${body}.${b64(createHmac('sha256', secret()).update('s:' + body).digest())}`;
+}
+
+export function verifySession(token: string): { id: string; issuedAt: number } | null {
+  const [body, sig] = token.split('.');
+  if (!body || !sig) return null;
+  const expected = createHmac('sha256', secret()).update('s:' + body).digest();
+  const given = Buffer.from(sig, 'base64url');
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, 'base64url').toString());
+    return typeof p.i === 'string' && typeof p.e === 'number' && typeof p.t === 'number' && p.e > Date.now() ? { id: p.i, issuedAt: p.t } : null;
+  } catch {
+    return null;
+  }
+}

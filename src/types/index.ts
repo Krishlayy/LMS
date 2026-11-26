@@ -1,15 +1,3 @@
-export interface QuizOption {
-  letter: 'A' | 'B' | 'C' | 'D' | 'E';
-  text: string;
-}
-
-export interface QuizQuestion {
-  questionNumber: number;
-  stem: string;
-  options: QuizOption[];
-  correctAnswer: 'A' | 'B' | 'C' | 'D' | 'E';
-}
-
 export interface ModulePart {
   id: string; // e.g. "1.1" (unit.part)
   partNumber: number;
@@ -28,7 +16,7 @@ export interface ModuleData {
   quiz: {
     intro: string;
     passingPercentage: number;
-    questions: QuizQuestion[];
+    questionCount: number;
   };
 }
 
@@ -37,7 +25,6 @@ export interface QuizResult {
   total: number;
   passed: boolean;
   attempts: number;
-  answers: Record<string, string>; // questionNumber -> letter
 }
 
 export type ViewKind = 'part' | 'quiz' | 'reflection';
@@ -52,9 +39,22 @@ export interface Progress {
   doctorId: string;
   doctorName: string;
   completedPartIds: string[];
-  partSeconds: Record<string, number>;
   quizResults: Record<string, QuizResult>;
   reflections: Record<string, { text: string; submittedAt: string }>;
   position: Position;
-  tabSwitchCount: number;
+}
+/** A test the signed-in candidate may take, as listed by /api/test. */
+export interface TestInfo {
+  id: string;
+  title: string;
+  builtIn: boolean;
+  minutes: number;
+  questionCount: number;
+  passPercent: number;
+  maxAttempts: number;
+  maxViolations: number;
+  attempts: number;
+  passed: boolean;
+  best: { score: number; total: number } | null;
+  active: boolean;
 }

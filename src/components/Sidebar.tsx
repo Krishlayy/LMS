@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const complete = isUnitComplete(progress, mod.id);
             const active = activeModuleId === mod.id;
             const read = allPartsRead(progress, mod.id);
-            const hasQuiz = mod.quiz.questions.length > 0;
+            const hasQuiz = mod.quiz.questionCount > 0;
             const quiz = progress.quizResults[mod.id];
             const reflectionReady = read && (!hasQuiz || !!quiz?.passed);
 

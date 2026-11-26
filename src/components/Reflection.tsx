@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { ModuleData } from '../types';
 import { MIN_REFLECTION_WORDS } from '../utils/storage';
+import { api } from '../utils/api';
 
 interface ReflectionProps {
   module: ModuleData;
-  doctorId: string;
-  doctorName: string;
   submittedText?: string;
   isLastUnit: boolean;
   onSubmitted: (text: string) => void;
@@ -17,8 +16,6 @@ const countWords = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 export const Reflection: React.FC<ReflectionProps> = ({
   module,
-  doctorId,
-  doctorName,
   submittedText,
   isLastUnit,
   onSubmitted,
@@ -34,12 +31,7 @@ export const Reflection: React.FC<ReflectionProps> = ({
     setBusy(true);
     setError('');
     try {
-      const res = await fetch('/api/reflect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ doctorId, doctorName, unitId: module.id, unitLabel: module.label, text: text.trim() })
-      });
-      if (!res.ok) throw new Error();
+      await api('/api/reflect', { body: { unitId: module.id, unitLabel: module.label, text: text.trim() } });
       onSubmitted(text.trim());
     } catch {
       setError('Could not send your explanation. Check your connection and try again. Your text is still here.');
